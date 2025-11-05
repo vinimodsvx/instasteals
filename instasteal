@@ -1,0 +1,256 @@
+--// Serviços
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local backpack = player:WaitForChild("Backpack")
+local VIM = game:GetService("VirtualInputManager")
+
+--// LISTA DE 40 TESTES
+local TEST_TIMINGS = {
+    0.900, 0.901, 0.902, 0.903, 0.904, 0.905, 0.906, 0.907, 0.908, 0.909,
+    0.910, 0.911, 0.912, 0.913, 0.914, 0.915, 0.916, 0.917, 0.918, 0.919,
+    0.920, 0.921, 0.922, 0.923, 0.924, 0.925, 0.926, 0.927, 0.928, 0.929,
+    0.930, 0.931, 0.932, 0.933, 0.934, 0.935, 0.936, 0.937, 0.938, 0.939,
+    0.940, 0.941, 0.942, 0.943, 0.944, 0.945, 0.946, 0.947, 0.948, 0.949,
+    0.950, 0.951, 0.952, 0.953, 0.954, 0.955, 0.956, 0.957, 0.958, 0.959,
+    0.960, 0.961, 0.962, 0.963, 0.964, 0.965, 0.966, 0.967, 0.968, 0.969,
+    0.970, 0.971, 0.972, 0.973, 0.974, 0.975, 0.976, 0.977, 0.978, 0.979,
+    0.980, 0.981, 0.982, 0.983, 0.984, 0.985, 0.986, 0.987, 0.988, 0.989,
+    0.990, 0.991, 0.992, 0.993, 0.994, 0.995, 0.996, 0.997, 0.998, 0.999
+}
+
+local BRAINROT_HOLD_TIME = 1.50
+local currentTestIndex = 1
+local testResults = {}
+
+--// UI AVANÇADA
+local screenGui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+
+-- Frame principal
+local mainFrame = Instance.new("Frame", screenGui)
+mainFrame.Size = UDim2.new(0, 350, 0, 220)
+mainFrame.Position = UDim2.new(0.5, -175, 0.1, 0)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+mainFrame.BackgroundTransparency = 0.1
+mainFrame.BorderSizePixel = 0
+
+local corner = Instance.new("UICorner", mainFrame)
+corner.CornerRadius = UDim.new(0, 12)
+
+-- Título
+local titleLabel = Instance.new("TextLabel", mainFrame)
+titleLabel.Size = UDim2.new(1, -20, 0, 30)
+titleLabel.Position = UDim2.new(0, 10, 0, 10)
+titleLabel.Text = "🧪 TESTADOR DE TIMING - NEX HUB"
+titleLabel.TextColor3 = Color3.new(1, 1, 1)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Font = Enum.Font.GothamBold
+titleLabel.TextSize = 16
+titleLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Informações do teste atual
+local currentTestLabel = Instance.new("TextLabel", mainFrame)
+currentTestLabel.Size = UDim2.new(1, -20, 0, 25)
+currentTestLabel.Position = UDim2.new(0, 10, 0, 40)
+currentTestLabel.Text = "Teste: 1/40 | Timing: 0.900s"
+currentTestLabel.TextColor3 = Color3.fromRGB(200, 200, 255)
+currentTestLabel.BackgroundTransparency = 1
+currentTestLabel.Font = Enum.Font.Gotham
+currentTestLabel.TextSize = 14
+currentTestLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Timer visual
+local timerLabel = Instance.new("TextLabel", mainFrame)
+timerLabel.Size = UDim2.new(1, -20, 0, 30)
+timerLabel.Position = UDim2.new(0, 10, 0, 65)
+timerLabel.Text = "⏰ 0.000s"
+timerLabel.TextColor3 = Color3.new(1, 1, 1)
+timerLabel.BackgroundTransparency = 1
+timerLabel.Font = Enum.Font.GothamBold
+timerLabel.TextSize = 20
+timerLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Status
+local statusLabel = Instance.new("TextLabel", mainFrame)
+statusLabel.Size = UDim2.new(1, -20, 0, 50)
+statusLabel.Position = UDim2.new(0, 10, 0, 95)
+statusLabel.Text = "Pronto para iniciar testes"
+statusLabel.TextColor3 = Color3.new(1, 1, 1)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 13
+statusLabel.TextXAlignment = Enum.TextXAlignment.Center
+statusLabel.TextWrapped = true
+
+-- Resultados
+local resultsLabel = Instance.new("TextLabel", mainFrame)
+resultsLabel.Size = UDim2.new(1, -20, 0, 25)
+resultsLabel.Position = UDim2.new(0, 10, 0, 145)
+resultsLabel.Text = "Sucessos: 0/0 | Melhor: N/A"
+resultsLabel.TextColor3 = Color3.fromRGB(150, 255, 150)
+resultsLabel.BackgroundTransparency = 1
+resultsLabel.Font = Enum.Font.Gotham
+resultsLabel.TextSize = 12
+resultsLabel.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Botões
+local buttonFrame = Instance.new("Frame", mainFrame)
+buttonFrame.Size = UDim2.new(1, -20, 0, 35)
+buttonFrame.Position = UDim2.new(0, 10, 0, 175)
+buttonFrame.BackgroundTransparency = 1
+
+local testButton = Instance.new("TextButton", buttonFrame)
+testButton.Size = UDim2.new(0.48, 0, 1, 0)
+testButton.Position = UDim2.new(0, 0, 0, 0)
+testButton.Text = "🧪 TESTAR ATUAL"
+testButton.BackgroundColor3 = Color3.fromRGB(30, 100, 200)
+testButton.TextColor3 = Color3.new(1, 1, 1)
+testButton.Font = Enum.Font.GothamBold
+testButton.TextSize = 12
+
+local nextButton = Instance.new("TextButton", buttonFrame)
+nextButton.Size = UDim2.new(0.48, 0, 1, 0)
+nextButton.Position = UDim2.new(0.52, 0, 0, 0)
+nextButton.Text = "➡️ PRÓXIMO"
+testButton.BackgroundColor3 = Color3.fromRGB(60, 140, 200)
+nextButton.BackgroundColor3 = Color3.fromRGB(80, 160, 80)
+nextButton.TextColor3 = Color3.new(1, 1, 1)
+nextButton.Font = Enum.Font.GothamBold
+nextButton.TextSize = 12
+
+local testCorner = Instance.new("UICorner", testButton)
+testCorner.CornerRadius = UDim.new(0, 6)
+
+local nextCorner = Instance.new("UICorner", nextButton)
+nextCorner.CornerRadius = UDim.new(0, 6)
+
+-- Função para atualizar a interface
+local function updateUI()
+    currentTestLabel.Text = string.format("Teste: %d/%d | Timing: %.3fs", 
+        currentTestIndex, #TEST_TIMINGS, TEST_TIMINGS[currentTestIndex])
+    
+    local successes = 0
+    local bestTiming = nil
+    for _, result in pairs(testResults) do
+        if result.success then
+            successes = successes + 1
+            if not bestTiming or result.timing < bestTiming then
+                bestTiming = result.timing
+            end
+        end
+    end
+    
+    if bestTiming then
+        resultsLabel.Text = string.format("Sucessos: %d/%d | Melhor: %.3fs", 
+            successes, #testResults, bestTiming)
+    else
+        resultsLabel.Text = string.format("Sucessos: %d/%d | Melhor: N/A", 
+            successes, #testResults)
+    end
+end
+
+-- Função principal do teste
+local function runCurrentTest()
+    local currentTiming = TEST_TIMINGS[currentTestIndex]
+    
+    local lamp = backpack:FindFirstChild("Yin Yang Lamp")
+    if not lamp then
+        statusLabel.Text = "❌ Yin Yang Lamp não encontrada!"
+        statusLabel.TextColor3 = Color3.fromRGB(255, 50, 50)
+        return
+    end
+    
+    print(string.format("🔄 TESTE %d INICIADO - Brainrot em %.3fs", currentTestIndex, currentTiming))
+    statusLabel.Text = string.format("🔄 Teste %d iniciado...\nTiming: %.3fs", currentTestIndex, currentTiming)
+    statusLabel.TextColor3 = Color3.fromRGB(255, 255, 0)
+    
+    local startTime = os.clock()
+    
+    -- Atualizar timer
+    local timerConnection
+    timerConnection = game:GetService("RunService").Heartbeat:Connect(function()
+        local currentTime = os.clock() - startTime
+        timerLabel.Text = string.format("⏰ %.3fs", currentTime)
+    end)
+    
+    -- FASE 1: Yin Yang Lamp
+    statusLabel.Text = string.format("1️⃣ Usando Yin Yang Lamp...\nTeste %d/40", currentTestIndex)
+    
+    player.Character.Humanoid:EquipTool(lamp)
+    task.wait(0.2)
+    lamp:Activate()
+    
+    statusLabel.Text = string.format("✅ Lampada usada\n⏳ Aguardando %.3fs...", currentTiming)
+    
+    -- FASE 2: Esperar timing específico
+    task.wait(currentTiming)
+    
+    -- FASE 3: Brainrot
+    statusLabel.Text = "2️⃣ Brainrot... Segurando E"
+    statusLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+    
+    VIM:SendKeyEvent(true, Enum.KeyCode.E, false, nil)
+    
+    -- Contagem regressiva
+    for i = 1, 15 do
+        local timeLeft = (15 - i) * 0.1
+        statusLabel.Text = string.format("2️⃣ Brainrot... %.1fs\nTeste %d", timeLeft, currentTestIndex)
+        task.wait(0.1)
+    end
+    
+    VIM:SendKeyEvent(false, Enum.KeyCode.E, false, nil)
+    
+    -- Verificar resultado
+    task.wait(0.5)
+    
+    timerConnection:Disconnect()
+    
+    local brainrotInBackpack = backpack:FindFirstChild("Brainrot")
+    local brainrotInCharacter = player.Character:FindFirstChild("Brainrot")
+    local brainrotCollected = brainrotInBackpack or brainrotInCharacter
+    
+    -- Registrar resultado
+    testResults[currentTestIndex] = {
+        timing = currentTiming,
+        success = brainrotCollected ~= nil
+    }
+    
+    if brainrotCollected then
+        statusLabel.Text = string.format("✅ TESTE %d SUCESSO!\nBrainrot coletado com %.3fs", currentTestIndex, currentTiming)
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+        print(string.format("🎉 TESTE %d SUCESSO! Brainrot coletado com %.3fs", currentTestIndex, currentTiming))
+    else
+        statusLabel.Text = string.format("❌ TESTE %d FALHOU\nTiming: %.3fs não funcionou", currentTestIndex, currentTiming)
+        statusLabel.TextColor3 = Color3.fromRGB(255, 100, 100)
+        print(string.format("💥 TESTE %d FALHOU com timing %.3fs", currentTestIndex, currentTiming))
+    end
+    
+    print(string.format("📊 Tempo total: %.2fs", os.clock() - startTime))
+    
+    -- Atualizar UI
+    updateUI()
+end
+
+-- Função para próximo teste
+local function nextTest()
+    if currentTestIndex < #TEST_TIMINGS then
+        currentTestIndex = currentTestIndex + 1
+        statusLabel.Text = string.format("📝 Pronto para Teste %d\nTiming: %.3fs", currentTestIndex, TEST_TIMINGS[currentTestIndex])
+        statusLabel.TextColor3 = Color3.fromRGB(200, 200, 255)
+        updateUI()
+    else
+        statusLabel.Text = "🎯 TODOS TESTES CONCLUÍDOS!\nVerifique o melhor timing"
+        statusLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+    end
+end
+
+-- Conectar botões
+testButton.MouseButton1Click:Connect(runCurrentTest)
+nextButton.MouseButton1Click:Connect(nextTest)
+
+-- Inicializar UI
+updateUI()
+
+print("🎯 TESTADOR DE TIMING CARREGADO!")
+print("📝 " .. #TEST_TIMINGS .. " testes disponíveis")
+print("⏰ Range: 0.900s - 0.999s")
+print("💡 Use os botões para testar diferentes timings")
